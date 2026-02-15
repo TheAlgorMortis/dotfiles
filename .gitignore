@@ -1,0 +1,13 @@
+# Editor/OS noise
+.DS_Store
+*.swp
+*.swo
+*~
+
+# Logs/caches
+*.log
+.cache/
+tmp/
+
+# Tmux plugin clones (managed by TPM)
+tmux/.tmux/plugins/

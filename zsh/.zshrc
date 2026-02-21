@@ -117,4 +117,12 @@ alias vi='nvim'
 alias nbim='nvim'
 alias ta='tmux new-session'
 alias gloo='git log --oneline --graph --decorate -n 20'
-alias lview='latexmk -cd -pdf -pvc'
+lview() {
+  local tex="${1:-main.tex}"
+  latexmk -cd -pdf -pvc -interaction=nonstopmode "$tex"
+}
+
+# Default PDF viewer
+export PDFVIEWER="okular"
+alias qview='okular'
+alias oview='okular'

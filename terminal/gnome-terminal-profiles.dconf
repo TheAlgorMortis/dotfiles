@@ -1,0 +1,40 @@
+[/]
+default='46c474a8-0db1-4dbd-907a-17438a3363b6'
+list=['b1dcc9dd-5262-4d8d-a863-c897e6d979b9', '46c474a8-0db1-4dbd-907a-17438a3363b6']
+
+[:46c474a8-0db1-4dbd-907a-17438a3363b6]
+audible-bell=true
+background-color='rgb(0,0,0)'
+background-transparency-percent=14
+bold-color='rgb(226,255,0)'
+bold-color-same-as-fg=false
+bold-is-bright=true
+cell-width-scale=1.0
+cursor-background-color='rgb(175,2,177)'
+cursor-blink-mode='system'
+cursor-colors-set=true
+cursor-foreground-color='rgb(255,255,255)'
+cursor-shape='ibeam'
+custom-command="bash -c \"sleep 0.5; wmctrl -r ':ACTIVE:' -b add,fullscreen; exec $SHELL\""
+default-size-columns=511
+default-size-rows=511
+font='CodeNewRoman Nerd Font Mono 12'
+foreground-color='rgb(71,255,0)'
+highlight-background-color='rgb(8,4,111)'
+highlight-colors-set=true
+highlight-foreground-color='rgb(255,255,255)'
+login-shell=false
+palette=['rgb(48,2,112)', 'rgb(205,0,0)', 'rgb(32,171,106)', 'rgb(146,150,0)', 'rgb(35,72,162)', 'rgb(205,0,205)', 'rgb(128,0,255)', 'rgb(255,255,255)', 'rgb(0,188,209)', 'rgb(255,0,0)', 'rgb(19,255,0)', 'rgb(255,255,0)', 'rgb(0,197,255)', 'rgb(255,0,255)', 'rgb(226,0,255)', 'rgb(255,255,255)']
+preserve-working-directory='always'
+scroll-on-output=true
+use-custom-command=true
+use-system-font=false
+use-theme-colors=false
+use-theme-transparency=false
+use-transparent-background=true
+visible-name='Fullscreen'
+
+[:b1dcc9dd-5262-4d8d-a863-c897e6d979b9]
+background-color='rgb(0,0,0)'
+foreground-color='rgb(255,255,255)'
+use-theme-colors=false

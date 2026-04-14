@@ -23,7 +23,13 @@ return {
       vim.g.mkdp_filetypes = { 'markdown' }
     end,
     build = function()
-      vim.fn['mkdp#util#install']()
+      local root = vim.fn.stdpath('data') .. '/lazy/markdown-preview.nvim'
+      if vim.fn.executable('npm') == 1 then
+        vim.fn.system('cd ' .. vim.fn.shellescape(root) .. ' && npm install')
+        vim.fn.system('cd ' .. vim.fn.shellescape(root .. '/app') .. ' && npm install')
+      else
+        vim.fn['mkdp#util#install']()
+      end
     end,
   },
 }

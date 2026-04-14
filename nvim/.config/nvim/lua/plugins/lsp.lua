@@ -12,6 +12,26 @@ return {
       'b0o/schemastore.nvim',
     },
     config = function()
+      local preferred_java_homes = {
+        '/usr/lib/jvm/java-21-openjdk-amd64',
+        '/usr/lib/jvm/java-1.21.0-openjdk-amd64',
+        '/usr/lib/jvm/java-17-openjdk-amd64',
+        '/usr/lib/jvm/default-java',
+      }
+      local java_home = nil
+      for _, candidate in ipairs(preferred_java_homes) do
+        if vim.fn.executable(candidate .. '/bin/java') == 1 then
+          java_home = candidate
+          break
+        end
+      end
+      if java_home then
+        vim.env.JAVA_HOME = java_home
+        if not (vim.env.PATH or ''):find(java_home .. '/bin', 1, true) then
+          vim.env.PATH = java_home .. '/bin:' .. (vim.env.PATH or '')
+        end
+      end
+
       vim.diagnostic.config({
         underline = true,
         update_in_insert = true,
@@ -58,6 +78,9 @@ return {
           map('gD', vim.lsp.buf.declaration, 'Goto Declaration')
 
           local client = vim.lsp.get_client_by_id(event.data.client_id)
+          if client and (client.name == 'basedpyright' or client.name == 'pyright' or client.name == 'ts_ls' or client.name == 'jdtls' or client.name == 'omnisharp') then
+            client.server_capabilities.semanticTokensProvider = nil
+          end
           if client and client.server_capabilities.documentHighlightProvider then
             local hl = vim.api.nvim_create_augroup('nvim-lsp-highlight', { clear = false })
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, { buffer = event.buf, group = hl, callback = vim.lsp.buf.document_highlight })
@@ -80,10 +103,20 @@ return {
       })
 
       local capabilities = vim.tbl_deep_extend('force', vim.lsp.protocol.make_client_capabilities(), require('cmp_nvim_lsp').default_capabilities())
+      local has_new_lsp_api = vim.fn.has('nvim-0.11') == 1 and vim.lsp and vim.lsp.config and vim.lsp.enable
+      local setup_server = function(name, config)
+        if has_new_lsp_api then
+          vim.lsp.config(name, config or {})
+          vim.lsp.enable(name)
+        else
+          require('lspconfig')[name].setup(config or {})
+        end
+      end
 
       local servers = {
         clangd = {},
-        basedpyright = {},
+        omnisharp = {},
+        pyright = {},
         lua_ls = { settings = { Lua = { completion = { callSnippet = 'Replace' } } } },
         html = {},
         cssls = {},
@@ -114,16 +147,41 @@ return {
       map('n', '<Leader>ve', ':VimspectorStepInto<CR>', { noremap = true, silent = true })
       map('n', '<Leader>vE', ':VimspectorStepOut<CR>', { noremap = true, silent = true })
 
+      local has_java, java = pcall(require, 'java')
+      if has_java then
+        java.setup({})
+      end
+
       require('mason').setup()
-      local ensure = vim.tbl_keys(servers)
+      local lsp_to_package = {
+        ts_ls = 'typescript-language-server',
+        jsonls = 'json-lsp',
+        html = 'html-lsp',
+        cssls = 'css-lsp',
+        lua_ls = 'lua-language-server',
+        hls = 'haskell-language-server',
+        eslint = 'eslint-lsp',
+      }
+
+      local ensure = {}
+      for server_name, _ in pairs(servers) do
+        table.insert(ensure, lsp_to_package[server_name] or server_name)
+      end
       vim.list_extend(ensure, {
+        'jdtls',
+        'gdtoolkit',
         'stylua',
         'prettierd',
         'prettier',
-        'ruff',
+        'csharpier',
         'google-java-format',
+        'checkstyle',
         'eslint_d',
         'latexindent',
+        'fourmolu',
+        'ormolu',
+        'stylish-haskell',
+        'hlint',
       })
 
       local registry = require('mason-registry')
@@ -132,17 +190,30 @@ return {
       end, ensure)
 
       require('mason-tool-installer').setup({ ensure_installed = ensure_available })
+      setup_server('gdscript', {
+        capabilities = vim.tbl_deep_extend('force', {}, capabilities),
+      })
 
       require('mason-lspconfig').setup({
         handlers = {
           function(server_name)
             local server = servers[server_name] or {}
             server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-            require('lspconfig')[server_name].setup(server)
+            setup_server(server_name, server)
           end,
           jdtls = function()
-            require('java').setup({})
-            require('lspconfig').jdtls.setup({})
+            local util = require('lspconfig.util')
+            local jdtls_config = {
+              capabilities = vim.tbl_deep_extend('force', {}, capabilities),
+              root_dir = util.root_pattern('pom.xml', 'build.gradle', 'build.gradle.kts', 'settings.gradle', 'settings.gradle.kts', '.git', 'mvnw', 'gradlew'),
+            }
+            if java_home then
+              jdtls_config.cmd_env = {
+                JAVA_HOME = java_home,
+                PATH = java_home .. '/bin:' .. (vim.env.PATH or ''),
+              }
+            end
+            setup_server('jdtls', jdtls_config)
           end,
         },
       })

@@ -3,6 +3,7 @@ return {
   { 'numToStr/Comment.nvim', opts = {} },
   { 'bfredl/nvim-ipy' },
   { 'puremourning/vimspector' },
+  { 'habamax/vim-godot' },
   {
     'mcauley-penney/tidy.nvim',
     opts = {
@@ -13,8 +14,9 @@ return {
     'lukas-reineke/indent-blankline.nvim',
     main = 'ibl',
     opts = {
-      indent = { char = '|', tab_char = '|' },
-      scope = { enabled = true, show_start = true, show_end = true, highlight = { 'IblScope' } },
+      indent = { char = '▏', tab_char = '▏', highlight = { 'IblIndent' } },
+      whitespace = { highlight = { 'IblWhitespace' }, remove_blankline_trail = true },
+      scope = { enabled = true, show_start = false, show_end = false, highlight = { 'IblScope' } },
       exclude = {
         filetypes = { 'help', 'lazy', 'mason', 'NvimTree', 'Trouble', 'alpha', 'dashboard', 'terminal' },
         buftypes = { 'terminal', 'nofile', 'quickfix', 'prompt' },
@@ -23,7 +25,16 @@ return {
     config = function(_, opts)
       local hooks = require('ibl.hooks')
       hooks.register(hooks.type.HIGHLIGHT_SETUP, function()
-        vim.api.nvim_set_hl(0, 'IblScope', { link = 'Function' })
+        local ok_palette, palette = pcall(require, 'algorchalk.palette')
+        local c = ok_palette and palette or {
+          dim = '#5c6370',
+          border = '#4b5263',
+          bracket = '#61afef',
+        }
+
+        vim.api.nvim_set_hl(0, 'IblIndent', { fg = '#2a2a2a', nocombine = true })
+        vim.api.nvim_set_hl(0, 'IblWhitespace', { fg = '#1f2f1f', nocombine = true })
+        vim.api.nvim_set_hl(0, 'IblScope', { fg = c.border, bold = true, nocombine = true })
       end)
       require('ibl').setup(opts)
     end,
@@ -90,6 +101,7 @@ return {
   },
   {
     'nvim-treesitter/nvim-treesitter',
+    lazy = false,
     build = ':TSUpdate',
     opts = {
       ensure_installed = {
@@ -97,6 +109,7 @@ return {
         'bibtex',
         'c',
         'css',
+        'c_sharp',
         'diff',
         'haskell',
         'html',

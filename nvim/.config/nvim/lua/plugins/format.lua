@@ -18,6 +18,11 @@ return {
         local disable = { c = true, cpp = true }
         return { timeout_ms = 500, lsp_fallback = not disable[vim.bo[buf].filetype] }
       end,
+      formatters = {
+        ['google-java-format'] = {
+          prepend_args = { '--skip-javadoc-formatting' },
+        },
+      },
       formatters_by_ft = {
         lua = { 'stylua' },
         javascript = { 'prettierd', 'prettier' },
@@ -30,10 +35,13 @@ return {
         json = { 'prettierd', 'prettier' },
         jsonc = { 'prettierd', 'prettier' },
         python = { 'ruff_format' },
-        java = { 'google_java_format' },
+        cs = { 'csharpier' },
+        java = { 'google-java-format' },
         tex = { 'latexindent' },
         plaintex = { 'latexindent' },
-        haskell = { 'fourmolu', 'ormolu', 'stylish_haskell' },
+        gd = { 'gdformat' },
+        gdscript = { 'gdformat' },
+        haskell = { 'fourmolu', 'ormolu', 'stylish_haskell', stop_after_first = true },
       },
     },
   },

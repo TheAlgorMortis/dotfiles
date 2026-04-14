@@ -27,3 +27,4 @@ vim.opt.scrolloff = 10
 vim.opt.hlsearch = true
 vim.opt.modeline = true
 vim.opt.modelines = 10
+vim.opt.autoread = true

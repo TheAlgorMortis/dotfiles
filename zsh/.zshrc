@@ -17,7 +17,7 @@ export CLICOLOR=1
 # De-dup PATH entries (zsh-native)
 typeset -U path PATH
 
-export PATH="$PATH:/home/you/.local/share/pnpm"
+export PATH="$PATH:$HOME/.local/share/pnpm"
 # ------------------------------
 # Oh My Zsh
 # ------------------------------
@@ -81,29 +81,15 @@ fi
 [[ -f "$HOME/.ghcup/env" ]] && source "$HOME/.ghcup/env"
 
 # ------------------------------
-# tmux autostart (run AFTER init to avoid p10k instant-prompt warning)
-# Powerlevel10k warns when anything prints during init; starting tmux too early can trigger that. :contentReference[oaicite:3]{index=3}
+# tmux autostart (interactive shells only)
 # ------------------------------
-autoload -Uz add-zsh-hook
-
-__tmux_autostart_once() {
-  add-zsh-hook -d precmd __tmux_autostart_once
-
-  [[ -n "$TMUX" ]] && return
-  [[ "$TERM_PROGRAM" == "vscode" ]] && return
-  command -v tmux >/dev/null 2>&1 || return
-
-  # Prune detached sessions only (won't kill sessions open in other terminals).
-  # Never print errors to the terminal during startup.
-  tmux list-sessions -F '#{session_name} #{session_attached}' 2>/dev/null \
-    | awk '$2 == 0 {print $1}' \
-    | while read -r s; do tmux kill-session -t "$s" 2>/dev/null; done
-
-  SESSION_NAME="🐣"
-  tmux new-session -s "$SESSION_NAME"
-}
-
-add-zsh-hook precmd __tmux_autostart_once
+if [[ -o interactive ]] && [[ -z "$TMUX" ]] && [[ "$TERM_PROGRAM" != "vscode" ]] && command -v tmux >/dev/null 2>&1; then
+  if tmux has-session -t main 2>/dev/null; then
+    exec tmux attach -t main
+  else
+    exec tmux new-session -s main zsh -l
+  fi
+fi
 
 # ------------------------------
 # Aliases
